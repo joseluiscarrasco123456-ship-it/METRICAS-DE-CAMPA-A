@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Innova Motor — Analizador de Métricas Publicitarias</title>
+    <!-- Google Fonts - Inter + Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Estilos Premium de la Interfaz -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Librerías de Terceros (CDNs Estables) -->
+    <!-- GSAP Profesional - Plugins desde carpeta local (gsap-lab) -->
+    <script src="gsap/gsap.min.js"></script>
+    <script src="gsap/ScrollTrigger.min.js"></script>
+    <script src="gsap/DrawSVGPlugin.min.js"></script>
+    <script src="gsap/MorphSVGPlugin.min.js"></script>
+    <script src="gsap/TextPlugin.min.js"></script>
+    <script src="gsap/Flip.min.js"></script>
+    <script src="gsap/MotionPathPlugin.min.js"></script>
+    <script src="gsap/CustomEase.min.js"></script>
+    <script src="gsap/EasePack.min.js"></script>
+    <!-- Generación de PowerPoint con Gráficos Nativos -->
+    <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" crossorigin="anonymous"></script>
+    <!-- Generación de Excel Corporativo con Estilos -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <!-- Fondo Decorativo Abstracto -->
+    <div class="bg-decoration">
+        <div class="bg-wave bg-wave-1"></div>
+        <div class="bg-wave bg-wave-2"></div>
+        <div class="bg-wave bg-wave-3"></div>
+        <div class="bg-texture"></div>
+    </div>
+    <div class="app-container">
+        
+        <!-- ==========================================
+             SIDEBAR: CONFIGURACIÓN Y GUARDADO DE CAMPALAS
+             ========================================== -->
+        <aside class="sidebar">
+            <div class="brand-card" style="text-align: center;">
+                <svg style="position: absolute; width: 0; height: 0;" aria-hidden="true">
+                    <filter id="waveFilter" x="-20%" y="-20%" width="140%" height="140%">
+                        <feTurbulence id="waveTurbulence" type="fractalNoise" baseFrequency="0.02 0.03" numOctaves="3" result="noise"></feTurbulence>
+                        <feDisplacementMap id="waveDisplacement" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+                    </filter>
+                </svg>
+                <div class="brand-logo" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 0;">
+                    <img id="logoImg" src="assets/logo.png" alt="Innova Studio" style="width: 90%; max-height: 200px; height: auto; flex-shrink: 0; object-fit: contain; cursor: pointer;">
+                </div>
+                <div class="brand-subtitle" style="margin-top: 4px; margin-bottom: 0;">Motor de Análisis v2.1</div>
+            </div>
+
+            <!-- Formulario de Metadatos de Campaña -->
+            <div class="glass-panel animate-fadeInLeft stagger-1" style="display: flex; flex-direction: column; gap: 4px;">
+                <h3 class="brand-subtitle" style="margin-bottom: 12px; color: var(--accent-primary);">Datos Generales</h3>
+                
+                <div class="form-group">
+                    <label class="form-label" for="companyName">Empresa / Cliente</label>
+                    <input class="form-input" type="text" id="companyName" placeholder="Ej. Innova Studio" value="Innova Studio">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="campaignName">Nombre de Campaña</label>
+                    <input class="form-input" type="text" id="campaignName" placeholder="Ej. Black Friday 2026" value="Campaña Black Friday">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="executionDate">Fecha de Ejecución</label>
+                    <input class="form-input" type="date" id="executionDate">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="campaignObjective">Objetivo Analítico</label>
+                    <select class="form-input" id="campaignObjective">
+                        <option value="sales" selected>(Recomendado) Ventas & Performance</option>
+                        <option value="branding">Branding & Recordación</option>
+                        <option value="viral">Viralidad & Distribución</option>
+                        <option value="leads">Generación de Leads / Leads</option>
+                        <option value="retencion">Retención & Loyalty</option>
+                        <option value="awareness">Awareness & Alcance</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Módulo de Persistencia Local (Guardado "Poco a Poco") -->
+            <div class="glass-panel animate-fadeInLeft stagger-2" style="display: flex; flex-direction: column; gap: 8px;">
+                <h3 class="brand-subtitle" style="margin-bottom: 10px; color: var(--color-good);">Guardado del Sistema</h3>
+                
+                <button class="btn btn-primary" id="btnSaveCampaign">
+                    GUARDAR EN SISTEMA
+                </button>
+                <button class="btn btn-secondary" id="btnClearForm">
+                    NUEVA CAMPAÑA (LIMPIAR)
+                </button>
+
+                <div style="margin-top: 14px; border-top: 1px solid var(--panel-border); padding-top: 14px;">
+                    <label class="form-label">Campañas Guardadas</label>
+                    <div class="campaign-list-container" id="campaignList">
+                        <!-- Generado Dinámicamente por JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </aside>
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- ==========================================
+             PANEL PRINCIPAL: INGRESO DE MÉTRICAS Y PREVISUALIZACIÓN
+             ========================================== -->
+        <main class="main-content">
+            
+            <!-- Navegación Superior (Estilo Landing Page) -->
+            <header class="top-navbar animate-fadeInDown">
+                <!-- Patrón de triángulos geométricos minimalista -->
+                
+                <div class="top-navbar-inner">
+
+                    <nav class="top-navbar-menu">
+                        <a class="nav-link active" onclick="Innova.recalculateDashboard(); var i=this.querySelector('.nav-icon'); i.classList.add('nav-icon-pulse'); setTimeout(function(){ i.classList.remove('nav-icon-pulse'); }, 350);" style="cursor: pointer;"><img src="assets/icon.png" alt="Inicio" class="nav-icon" style="height: 50px; width: auto; vertical-align: middle;"></a>
+                    </nav>
+                    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Abrir menú lateral">☰</button>
+                </div>
+            </header>
+
+            <!-- Barra de Acciones del Encabezado -->
+            <header class="header-row animate-fadeInDown">
+                <div>
+                    <h2 class="header-title-main" id="headerDisplayCampaign">ANÁLISIS DE CAMPAÑA: Campaña Black Friday</h2>
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">
+                        Modifica los valores numéricos de los segmentos para recalcular el análisis probabilístico en tiempo real.
+                    </p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-analyze" id="btnGenerateAnalysis">
+                        GENERAR ANÁLISIS
+                    </button>
+                    <button class="btn btn-export-visual" id="btnExportPPTX">
+                        EXPORTAR POWERPOINT
+                    </button>
+                    <button class="btn btn-success" id="btnExportExcel">
+                        EXCEL
+                    </button>
+                </div>
+            </header>
+
+            <!-- Cinta de Resumen Rápido (Summary Ribbon) -->
+            <section class="summary-ribbon">
+                <div class="summary-card">
+                    <span class="summary-card-label">Hook Rate</span>
+                    <span class="summary-card-value" id="ribbonHookRate">0.0%</span>
+                    <span class="summary-card-status status-good" id="ribbonHookStatus">Bueno</span>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-card-label">Average Watch Time</span>
+                    <span class="summary-card-value" id="ribbonWatchTime">0.0%</span>
+                    <span class="summary-card-status status-good" id="ribbonWatchStatus">Bueno</span>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-card-label">CTR</span>
+                    <span class="summary-card-value" id="ribbonCTR">0.00%</span>
+                    <span class="summary-card-status status-bad" id="ribbonCTRStatus">Malo</span>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-card-label">ROAS</span>
+                    <span class="summary-card-value" id="ribbonROAS">0.00%</span>
+                    <span class="summary-card-status status-critical" id="ribbonROASStatus">Crítico</span>
+                </div>
+            </section>
+
+            <!-- PANELES DE ENTRADA DE MÉTRICAS (Agrupados por los 4 Segmentos) -->
+            <section class="glass-panel" style="padding: 20px; position: relative; overflow: hidden;">
+                <img src="assets/deco-bg.svg" alt="" class="deco-bg-svg">
+                <div class="dashboard-tabs">
+                    <button class="tab-btn active" data-target="secHook">1. MÉTRICAS DE ATENCIÓN (HOOK)</button>
+                    <button class="tab-btn" data-target="secRetention">2. MÉTRICAS DE RETENCIÓN</button>
+                    <button class="tab-btn" data-target="secEngagement">3. MÉTRICAS DE ENGAGEMENT</button>
+                    <button class="tab-btn" data-target="secPerformance">4. MÉTRICAS BUSINESS</button>
+                </div>
+
+                <!-- 1. MÉTRICAS DE ATENCIÓN (HOOK) -->
+                <div class="metrics-section active" id="secHook">
+                    <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px; font-style: italic;">
+                        Responden a la pregunta: "¿El video logró detener el scroll de la audiencia en los primeros segundos?"
+                    </p>
+                    <!-- Inputs Raw para auto-cálculo -->
+                    <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; padding: 12px; background: rgba(255,255,255,0.03); border-radius: var(--border-radius);">
+                        <div class="metric-card-input" style="border:none; padding:0;">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title" style="font-size:10px;">3s Views (Vistas ≥3s)</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num" type="text" id="input_views3s" step="100" min="0" value="8000" style="font-size:13px;">
+                                <span class="metric-unit"></span>
+                            </div>
+                        </div>
+                        <div class="metric-card-input" style="border:none; padding:0;">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title" style="font-size:10px;">Plays (Reproducciones)</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num" type="text" id="input_plays" step="100" min="0" value="12000" style="font-size:13px;">
+                                <span class="metric-unit"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="font-size:10px; color:var(--text-secondary); margin-bottom:12px; padding:6px 10px; background:rgba(255,255,255,0.05); border-radius:var(--border-radius-sm);">
+                        ⚡ Hook Rate, Thumbstop Rate, 3s Views Rate y Hold Rate se calculan automáticamente. Impresiones se obtiene de la sección Negocio; Avg Watch Seconds y Duración del Video de la sección Retención.
+                    </div>
+                    <div class="metrics-grid">
+                        <div class="metric-card-input">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title">Hook Rate <span class="info-icon" data-tooltip="(3s Views ÷ Impresiones) × 100">ⓘ</span></span>
+                                <span class="metric-card-badge metric-badge-good" id="badge_hookRate" style="font-size:9px;">auto</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num metric-auto" type="text" id="input_hookRate" step="0.1" min="0" max="100" value="0" readonly style="background:rgba(255,255,255,0.03); color:var(--text-secondary);">
+                                <span class="metric-unit">%</span>
+                            </div>
+                            <p class="metric-card-desc">(3s Views ÷ Impresiones) × 100. Excelente >= 70%. Mide efectividad del gancho de entrada.</p>
+                        </div>
+                        <div class="metric-card-input">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title">Thumbstop Rate <span class="info-icon" data-tooltip="(Plays ÷ Impresiones) × 100">ⓘ</span></span>
+                                <span class="metric-card-badge metric-badge-good" id="badge_thumbstopRate" style="font-size:9px;">auto</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num metric-auto" type="text" id="input_thumbstopRate" step="0.1" min="0" max="100" value="0" readonly style="background:rgba(255,255,255,0.03); color:var(--text-secondary);">
+                                <span class="metric-unit">%</span>
+                            </div>
+                            <p class="metric-card-desc">(Plays ÷ Impresiones) × 100. Excelente >= 35%. Impacto visual inmediato.</p>
+                        </div>
+                        <div class="metric-card-input">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title">3s Views Rate <span class="info-icon" data-tooltip="(3s Views ÷ Plays) × 100">ⓘ</span></span>
+                                <span class="metric-card-badge metric-badge-good" id="badge_views3sRate" style="font-size:9px;">auto</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num metric-auto" type="text" id="input_views3sRate" step="0.1" min="0" max="100" value="0" readonly style="background:rgba(255,255,255,0.03); color:var(--text-secondary);">
+                                <span class="metric-unit">%</span>
+                            </div>
+                            <p class="metric-card-desc">(3s Views ÷ Plays) × 100. Excelente >= 65%. Supervivencia mínima tras el play.</p>
+                        </div>
+                        <div class="metric-card-input">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title">Hold Rate <span class="info-icon" data-tooltip="(Avg Watch Seconds ÷ Duración) × 100">ⓘ</span></span>
+                                <span class="metric-card-badge metric-badge-good" id="badge_holdRate" style="font-size:9px;">auto</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num metric-auto" type="text" id="input_holdRate" step="0.1" min="0" max="100" value="0" readonly style="background:rgba(255,255,255,0.03); color:var(--text-secondary);">
+                                <span class="metric-unit">%</span>
+                            </div>
+                            <p class="metric-card-desc">(Avg Watch Seconds ÷ Duración) × 100. Excelente >= 60%. Capacidad de mantención de la historia.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. MÉTRICAS DE RETENCIÓN -->
+                <div class="metrics-section" id="secRetention">
+                    <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px; font-style: italic;">
+                        Responden a la pregunta: “¿La gente realmente consume y mantiene el interés a lo largo del contenido?”
+                    </p>
+                    <!-- Inputs Raw para auto-cálculo -->
+                    <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 16px; padding: 12px; background: rgba(255,255,255,0.03); border-radius: var(--border-radius);">
+                        <div class="metric-card-input" style="border:none; padding:0;">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title" style="font-size:10px;">Duración del Video</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num" type="text" id="input_videoDurationSeconds" step="0.1" min="0" value="30" style="font-size:13px;">
+                                <span class="metric-unit">s</span>
+                            </div>
+                        </div>
+                        <div class="metric-card-input" style="border:none; padding:0;">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title" style="font-size:10px;">Tiempo Promedio Visto</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num" type="text" id="input_avgWatchSeconds" step="0.1" min="0" value="24.6" style="font-size:13px;">
+                                <span class="metric-unit">s</span>
+                            </div>
+                        </div>
+                        <div class="metric-card-input" style="border:none; padding:0;">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title" style="font-size:10px;">Vistas Totales</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num" type="text" id="input_totalViews" step="1" min="0" value="10000" style="font-size:13px;">
+                                <span class="metric-unit"></span>
+                            </div>
+                        </div>
+                        <div class="metric-card-input" style="border:none; padding:0;">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title" style="font-size:10px;">Vistas Completadas</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num" type="text" id="input_completedViews" step="1" min="0" value="1800" style="font-size:13px;">
+                                <span class="metric-unit"></span>
+                            </div>
+                        </div>
+                        <div class="metric-card-input" style="border:none; padding:0;">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title" style="font-size:10px;">Tiempo Total Visto <span style="font-size:8px;opacity:0.5;">(opcional)</span></span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num" type="text" id="input_totalWatchTimeSeconds" step="1" min="0" value="" placeholder="—" style="font-size:13px;">
+                                <span class="metric-unit">s</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="font-size:10px; color:var(--text-secondary); margin-bottom:12px; padding:6px 10px; background:rgba(255,255,255,0.05); border-radius:var(--border-radius-sm);">
+                        ⚡ Average Watch Time %, Completion Rate % y Rewatch Rate % se calculan automáticamente desde los valores brutos de arriba.
+                    </div>
+                    <div class="metrics-grid">
+                        <div class="metric-card-input">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title">Average Watch Time <span class="info-icon" data-tooltip="(Tiempo Promedio Visto ÷ Duración) × 100">ⓘ</span></span>
+                                <span class="metric-card-badge metric-badge-bad" id="badge_watchTime" style="font-size:9px;">auto</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num metric-auto" type="text" id="input_watchTime" step="0.1" min="0" max="100" value="0" readonly style="background:rgba(255,255,255,0.03); color:var(--text-secondary);">
+                                <span class="metric-unit">%</span>
+                            </div>
+                            <p class="metric-card-desc">(Tiempo Promedio Visto ÷ Duración) × 100. Excelente >= 70%. Ritmo de edición.</p>
+                        </div>
+                        <div class="metric-card-input">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title">Completion Rate <span class="info-icon" data-tooltip="(Vistas Completadas ÷ Vistas Totales) × 100">ⓘ</span></span>
+                                <span class="metric-card-badge metric-badge-bad" id="badge_completionRate" style="font-size:9px;">auto</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num metric-auto" type="text" id="input_completionRate" step="0.1" min="0" max="100" value="0" readonly style="background:rgba(255,255,255,0.03); color:var(--text-secondary);">
+                                <span class="metric-unit">%</span>
+                            </div>
+                            <p class="metric-card-desc">(Vistas Completadas ÷ Vistas Totales) × 100. Excelente >= 45%. Fuerza narrativa.</p>
+                        </div>
+                        <div class="metric-card-input">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title">Rewatch Rate <span class="info-icon" data-tooltip="((Tiempo Total Visto ÷ (Vistas × Duración)) − 1) × 100">ⓘ</span></span>
+                                <span class="metric-card-badge metric-badge-good" id="badge_rewatchRate" style="font-size:9px;">auto</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num metric-auto" type="text" id="input_rewatchRate" step="0.1" min="0" max="999" value="0" readonly style="background:rgba(255,255,255,0.03); color:var(--text-secondary);">
+                                <span class="metric-unit">%</span>
+                            </div>
+                            <p class="metric-card-desc">((Tiempo Total Visto ÷ (Vistas × Duración)) − 1) × 100. Excelente >= 20%. Adictividad.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. MÉTRICAS DE ENGAGEMENT -->
+                <div class="metrics-section" id="secEngagement">
+                    <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px; font-style: italic;">
+                        Responden a la pregunta: "¿El contenido provocó una reacción suficientemente fuerte como para que la persona interactúe?"
+                    </p>
+                    <!-- Inputs Raw para auto-cálculo -->
+                    <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 16px; padding: 12px; background: rgba(255,255,255,0.03); border-radius: var(--border-radius);">
+                        <div class="metric-card-input" style="border:none; padding:0;">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title" style="font-size:10px;">Me Gusta (Likes)</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num" type="text" id="input_likesCount" step="1" min="0" value="150" style="font-size:13px;">
+                                <span class="metric-unit"></span>
+                            </div>
+                        </div>
+                        <div class="metric-card-input" style="border:none; padding:0;">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title" style="font-size:10px;">Comentarios</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num" type="text" id="input_commentsCount" step="1" min="0" value="50" style="font-size:13px;">
+                                <span class="metric-unit"></span>
+                            </div>
+                        </div>
+                        <div class="metric-card-input" style="border:none; padding:0;">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title" style="font-size:10px;">Veces Guardado</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num" type="text" id="input_savesCount" step="1" min="0" value="500" style="font-size:13px;">
+                                <span class="metric-unit"></span>
+                            </div>
+                        </div>
+                        <div class="metric-card-input" style="border:none; padding:0;">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title" style="font-size:10px;">Veces Compartido</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num" type="text" id="input_sharesCount" step="1" min="0" value="300" style="font-size:13px;">
+                                <span class="metric-unit"></span>
+                            </div>
+                        </div>
+                        <div class="metric-card-input" style="border:none; padding:0;">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title" style="font-size:10px;">Vistas (Views)</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num" type="text" id="input_viewsCount" step="100" min="0" value="15000" style="font-size:13px;">
+                                <span class="metric-unit"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="font-size:10px; color:var(--text-secondary); margin-bottom:12px; padding:6px 10px; background:rgba(255,255,255,0.05); border-radius:var(--border-radius-sm);">
+                        ⚡ CTR, Saves Rate, Shares Rate y Engagement Rate se calculan automáticamente desde los valores brutos de arriba + Impresiones y Clics (sección Business).
+                    </div>
+                    <div class="metrics-grid">
+                        <div class="metric-card-input">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title">CTR <span class="info-icon" data-tooltip="Clics ÷ Impresiones">ⓘ</span></span>
+                                <span class="metric-card-badge metric-badge-good" id="badge_ctr" style="font-size:9px;">auto</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num metric-auto" type="text" id="input_ctr" step="0.1" min="0" max="100" value="3.5" readonly style="background:rgba(255,255,255,0.03); color:var(--text-secondary);">
+                                <span class="metric-unit">%</span>
+                            </div>
+                            <p class="metric-card-desc">Clics / Impresiones. Excelente >= 4%. Interés e intención de compra.</p>
+                        </div>
+                        <div class="metric-card-input">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title">Saves Rate <span class="info-icon" data-tooltip="Guardados ÷ Impresiones">ⓘ</span></span>
+                                <span class="metric-card-badge metric-badge-bad" id="badge_saves" style="font-size:9px;">auto</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num metric-auto" type="text" id="input_saves" step="0.1" min="0" max="100" value="1.2" readonly style="background:rgba(255,255,255,0.03); color:var(--text-secondary);">
+                                <span class="metric-unit">%</span>
+                            </div>
+                            <p class="metric-card-desc">Guardados / Impresiones. Excelente >= 5%. Utilidad percibida privada.</p>
+                        </div>
+                        <div class="metric-card-input">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title">Shares Rate <span class="info-icon" data-tooltip="Compartidos ÷ Impresiones">ⓘ</span></span>
+                                <span class="metric-card-badge metric-badge-bad" id="badge_shares" style="font-size:9px;">auto</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num metric-auto" type="text" id="input_shares" step="0.1" min="0" max="100" value="0.8" readonly style="background:rgba(255,255,255,0.03); color:var(--text-secondary);">
+                                <span class="metric-unit">%</span>
+                            </div>
+                            <p class="metric-card-desc">Compartidos / Impresiones. Excelente >= 3%. Viralidad emocional masiva.</p>
+                        </div>
+                        <div class="metric-card-input">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title">Engagement Rate <span class="info-icon" data-tooltip="(Likes + Comments + Shares + Saves) ÷ Views">ⓘ</span></span>
+                                <span class="metric-card-badge metric-badge-bad" id="badge_engagementRate" style="font-size:9px;">auto</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num metric-auto" type="text" id="input_engagementRate" step="0.1" min="0" max="100" value="5.6" readonly style="background:rgba(255,255,255,0.03); color:var(--text-secondary);">
+                                <span class="metric-unit">%</span>
+                            </div>
+                            <p class="metric-card-desc">(Likes+Comments+Shares+Saves)/Views. Excelente >= 12%. Reacción colectiva.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. MÉTRICAS BUSINESS -->
+                <div class="metrics-section" id="secPerformance">
+                    <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px; font-style: italic;">
+                        Responden a la pregunta: “¿El creativo genera negocio de manera sostenible y escalable?”
+                    </p>
+                    <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 16px; padding: 12px; background: rgba(255,255,255,0.03); border-radius: var(--border-radius);">
+                        <div class="metric-card-input" style="border:none; padding:0;">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title" style="font-size:10px;">Gasto Total</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num" type="text" id="input_gasto" step="10" min="0" value="500" style="font-size:13px;">
+                                <span class="metric-unit">BS</span>
+                            </div>
+                        </div>
+                        <div class="metric-card-input" style="border:none; padding:0;">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title" style="font-size:10px;">Impresiones</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num" type="text" id="input_impresiones" step="100" min="0" value="50000" style="font-size:13px;">
+                                <span class="metric-unit"></span>
+                            </div>
+                        </div>
+                        <div class="metric-card-input" style="border:none; padding:0;">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title" style="font-size:10px;">Clics</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num" type="text" id="input_clicks" step="50" min="0" value="1200" style="font-size:13px;">
+                                <span class="metric-unit"></span>
+                            </div>
+                        </div>
+                        <div class="metric-card-input" style="border:none; padding:0;">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title" style="font-size:10px;">Conversiones</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num" type="text" id="input_conversiones" step="1" min="0" value="24" style="font-size:13px;">
+                                <span class="metric-unit"></span>
+                            </div>
+                        </div>
+                        <div class="metric-card-input" style="border:none; padding:0;">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title" style="font-size:10px;">Ingresos</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num" type="text" id="input_ingresos" step="100" min="0" value="900" style="font-size:13px;">
+                                <span class="metric-unit">BS</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="font-size:10px; color:var(--text-secondary); margin-bottom:12px; padding:6px 10px; background:rgba(255,255,255,0.05); border-radius:var(--border-radius-sm);">
+                        ⚡ CPM, CPC, CPA, ROAS y Tasa Conversión se calculan automáticamente desde Gasto, Impresiones, Clics, Conversiones e Ingresos.
+                    </div>
+                    <div class="metrics-grid">
+                        <div class="metric-card-input">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title">CPM <span class="info-icon" data-tooltip="(Gasto ÷ Impresiones) × 1000">ⓘ</span></span>
+                                <span class="metric-card-badge metric-badge-bad" id="badge_cpm" style="font-size:9px;">auto</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num metric-auto" type="text" id="input_cpm" step="0.5" min="0" value="15.0" readonly style="background:rgba(255,255,255,0.03); color:var(--text-secondary);">
+                                <span class="metric-unit">BS</span>
+                            </div>
+                            <p class="metric-card-desc">Costo por mil impresiones. (Gasto ÷ Impresiones) × 1000. Se auto calcula.</p>
+                        </div>
+                        <div class="metric-card-input">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title">CPC <span class="info-icon" data-tooltip="Gasto ÷ Clics">ⓘ</span></span>
+                                <span class="metric-card-badge metric-badge-bad" id="badge_cpc" style="font-size:9px;">auto</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num metric-auto" type="text" id="input_cpc" step="0.01" min="0" value="0.43" readonly style="background:rgba(255,255,255,0.03); color:var(--text-secondary);">
+                                <span class="metric-unit">BS</span>
+                            </div>
+                            <p class="metric-card-desc">Costo por click. Gasto ÷ Clics. Se auto calcula.</p>
+                        </div>
+                        <div class="metric-card-input">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title">CPA <span class="info-icon" data-tooltip="Gasto ÷ Conversiones">ⓘ</span></span>
+                                <span class="metric-card-badge metric-badge-bad" id="badge_cpa" style="font-size:9px;">auto</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num metric-auto" type="text" id="input_cpa" step="0.5" min="0" value="22.0" readonly style="background:rgba(255,255,255,0.03); color:var(--text-secondary);">
+                                <span class="metric-unit">BS</span>
+                            </div>
+                            <p class="metric-card-desc">Costo por Adquisición. Gasto ÷ Conversiones. Se auto calcula.</p>
+                        </div>
+                        <div class="metric-card-input">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title">ROAS <span class="info-icon" data-tooltip="Ingresos ÷ Gasto">ⓘ</span></span>
+                                <span class="metric-card-badge metric-badge-bad" id="badge_roas" style="font-size:9px;">auto</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num metric-auto" type="text" id="input_roas" step="0.1" min="0" value="1.8" readonly style="background:rgba(255,255,255,0.03); color:var(--text-secondary);">
+                                <span class="metric-unit">x</span>
+                            </div>
+                            <p class="metric-card-desc">Retorno sobre Inversión. Ingresos ÷ Gasto. Se auto calcula.</p>
+                        </div>
+                        <div class="metric-card-input">
+                            <div class="metric-card-header">
+                                <span class="metric-card-title">Tasa Conversión <span class="info-icon" data-tooltip="(Conversiones ÷ Clics) × 100">ⓘ</span></span>
+                                <span class="metric-card-badge metric-badge-bad" id="badge_conversionRate" style="font-size:9px;">auto</span>
+                            </div>
+                            <div class="metric-input-wrapper">
+                                <input class="metric-num-input inp-num metric-auto" type="text" id="input_conversionRate" step="0.1" min="0" max="100" value="1.95" readonly style="background:rgba(255,255,255,0.03); color:var(--text-secondary);">
+                                <span class="metric-unit">%</span>
+                            </div>
+                            <p class="metric-card-desc">(Conversiones ÷ Clics) × 100. Se auto calcula.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CUADRICULA DE PREVISUALIZACIÓN: GRÁFICOS INTELIGENTES + MOTOR DE HIPÓTESIS -->
+            
+            <!-- Estado Inicial: Sin Análisis Generado -->
+            <div class="glass-panel" id="noAnalysisState" style="text-align: center; padding: 60px 24px;">
+                <div style="margin-bottom: 16px; opacity: 0.4;">
+                    <svg width="96" height="72" viewBox="0 0 240 180" fill="none" xmlns="http://www.w3.org/2000/svg" class="empty-state-svg">
+                        <defs>
+                            <linearGradient id="emptyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#6366f1" stop-opacity="0.6"/>
+                                <stop offset="50%" stop-color="#818cf8" stop-opacity="0.3"/>
+                                <stop offset="100%" stop-color="#6366f1" stop-opacity="0.6"/>
+                            </linearGradient>
+                            <linearGradient id="emptyDot" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#818cf8"/>
+                                <stop offset="100%" stop-color="#6366f1"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Grid lines -->
+                        <line x1="40" y1="30" x2="210" y2="30" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                        <line x1="40" y1="60" x2="210" y2="60" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                        <line x1="40" y1="90" x2="210" y2="90" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                        <line x1="40" y1="120" x2="210" y2="120" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                        <line x1="40" y1="150" x2="210" y2="150" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                        <!-- Axes -->
+                        <line x1="40" y1="30" x2="40" y2="150" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+                        <line x1="40" y1="150" x2="210" y2="150" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+                        <!-- Line path -->
+                        <path d="M 50 135 Q 80 100 100 85 Q 130 60 150 50 Q 180 35 200 45" stroke="url(#emptyGrad)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="400" stroke-dashoffset="400" class="empty-state-line" fill="none"/>
+                        <!-- Area fill -->
+                        <path d="M 50 135 Q 80 100 100 85 Q 130 60 150 50 Q 180 35 200 45 L 200 150 L 50 150 Z" fill="url(#emptyGrad)" opacity="0.08"/>
+                        <!-- Dots -->
+                        <circle cx="100" cy="85" r="4" fill="url(#emptyDot)" class="empty-state-dot"/>
+                        <circle cx="150" cy="50" r="5" fill="url(#emptyDot)" class="empty-state-dot"/>
+                        <circle cx="200" cy="45" r="4" fill="url(#emptyDot)" class="empty-state-dot"/>
+                    </svg>
+                </div>
+                <h3 style="font-family: var(--font-title); font-size: 20px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">
+                    Análisis Pendiente
+                </h3>
+                <p style="font-size: 14px; color: var(--text-secondary); max-width: 400px; margin: 0 auto 24px; line-height: 1.5;">
+                    Ingresa las métricas de tu campaña y presiona <strong style="color: var(--accent-primary);">"GENERAR ANÁLISIS"</strong> para ejecutar el motor de análisis causal-perceptual.
+                </p>
+                <button class="btn btn-analyze" onclick="document.getElementById('btnGenerateAnalysis').click()" style="max-width: 280px; margin: 0 auto;">
+                    GENERAR ANÁLISIS AHORA
+                </button>
+            </div>
+            
+            <!-- Selector de Vistas para Móvil -->
+            <div class="mobile-view-selector">
+                <div class="view-tabs" id="viewTabs">
+                    <button class="view-tab active" data-view="all">📊 Todos</button>
+                    <button class="view-tab" data-view="funnel">🔻 Embudo</button>
+                    <button class="view-tab" data-view="curves">📈 Curvas</button>
+                    <button class="view-tab" data-view="matrix">🎯 Matrices</button>
+                    <button class="view-tab" data-view="diagnosis">🧠 Diagnóstico</button>
+                </div>
+            </div>
+
+            <section class="dashboard-display-grid">
+                
+                <!-- Columna Izquierda: Visualización Inteligente de 5 Capas -->
+                <div class="chart-container-wrapper">
+                    
+                    <!-- BLOQUE 1: FLUJO DE CAÍDA CAUSAL (Embudo Inteligente) -->
+                    <div class="glass-panel intelligent-viz-panel view-group" data-view-group="all funnel" style="padding: 20px;">
+                        <h4 class="brand-subtitle" style="margin-bottom: 4px; color: var(--accent-primary);">FLUJO DE CAÍDA CAUSAL</h4>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 16px;">Muestra DÓNDE MUERE el video en el embudo de comportamiento</p>
+                        <div class="causal-flow-container" id="causalFlowChart">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 2: MAPA DE CALOR POR BLOQUES -->
+                    <div class="glass-panel intelligent-viz-panel view-group" data-view-group="all funnel" style="padding: 20px;">
+                        <h4 class="brand-subtitle" style="margin-bottom: 4px; color: var(--color-good);">MAPA DE CALOR POR BLOQUES</h4>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 16px;">Estado contextual de cada bloque del embudo</p>
+                        <div class="heatmap-container" id="heatmapChart">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 3: CURVA DE RETENCIÓN ESTIMADA -->
+                    <div class="glass-panel intelligent-viz-panel view-group" data-view-group="all curves" style="padding: 24px;">
+                        <h4 class="brand-subtitle" style="margin-bottom: 4px; color: #00f2fe;">CURVA DE RETENCIÓN ESTIMADA</h4>
+                        <p style="font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 20px;" id="retentionCurveSubtitle">Evolución narrativa y comportamiento de la audiencia</p>
+                        <div class="retention-curve-container" id="retentionCurveChart">
+                            <!-- Generado dinámicamente con SVG -->
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 4: SISTEMA DE ALERTAS ESTRATÉGICAS -->
+                    <div class="glass-panel intelligent-viz-panel view-group" id="alertsPanel" data-view-group="all diagnosis" style="padding: 20px; display: none;">
+                        <h4 class="brand-subtitle" style="margin-bottom: 4px; color: var(--color-critical);">⚡ ALERTAS ESTRATÉGICAS</h4>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 16px;">Señales críticas detectadas por el motor</p>
+                        <div class="alerts-container" id="alertsContainer">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 5: INTENSIDAD EMOCIONAL -->
+                    <div class="glass-panel intelligent-viz-panel view-group" data-view-group="all matrix" style="padding: 20px;">
+                        <h4 class="brand-subtitle" style="margin-bottom: 4px; color: #f472b6;">💓 INTENSIDAD EMOCIONAL</h4>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 16px;">Cuánto se SINTIÓ el contenido — Shares, Saves, Rewatch, Engagement</p>
+                        <div class="emotional-intensity-container" id="emotionalIntensityChart">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 6: MAPA DE INTENCIÓN -->
+                    <div class="glass-panel intelligent-viz-panel view-group" data-view-group="all matrix" style="padding: 20px;">
+                        <h4 class="brand-subtitle" style="margin-bottom: 4px; color: #fb923c;">🎯 MAPA DE INTENCIÓN</h4>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 16px;">Tipo de interés del usuario — No todo clic significa intención real</p>
+                        <div class="intention-map-container" id="intentionMapChart">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 7: MATRIZ VIRALIDAD VS RENTABILIDAD -->
+                    <div class="glass-panel intelligent-viz-panel view-group" data-view-group="all matrix" style="padding: 20px;">
+                        <h4 class="brand-subtitle" style="margin-bottom: 4px; color: #a78bfa;">📊 VIRALIDAD vs RENTABILIDAD</h4>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 16px;">¿El contenido solo entretiene o realmente vende?</p>
+                        <div class="virality-profit-container" id="viralityProfitChart">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 8: FUNNEL PERCEPTUAL (PSICOLOGÍA → COMPORTAMIENTO → DINERO) -->
+                    <div class="glass-panel intelligent-viz-panel view-group" data-view-group="all funnel" style="padding: 20px;">
+                        <h4 class="brand-subtitle" style="margin-bottom: 4px; color: var(--accent-primary);">🔻 FUNNEL PERCEPTUAL</h4>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 16px;">Psicología → Comportamiento → Dinero — DÓNDE COLAPSA el sistema</p>
+                        <div class="perceptual-funnel-container" id="perceptualFunnelChart">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 9: EFICIENCIA ALGORÍTMICA -->
+                    <div class="glass-panel intelligent-viz-panel view-group" data-view-group="all diagnosis" style="padding: 20px;">
+                        <h4 class="brand-subtitle" style="margin-bottom: 4px; color: #34d399;">⚙️ EFICIENCIA ALGORÍTMICA</h4>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 16px;">¿El algoritmo está premiando o castigando tu creativo?</p>
+                        <div class="algorithm-efficiency-container" id="algorithmEfficiencyChart">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 10: MAPA DE FATIGA CREATIVA -->
+                    <div class="glass-panel intelligent-viz-panel view-group" id="fatiguePanel" data-view-group="all diagnosis" style="padding: 20px;">
+                        <h4 class="brand-subtitle" style="margin-bottom: 4px; color: #f87171;">🔄 MAPA DE FATIGA CREATIVA</h4>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 16px;">¿Cuándo el creativo empieza a morir? Rotar ANTES del colapso</p>
+                        <div class="creative-fatigue-container" id="creativeFatigueChart">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 11: CURVA DE STORYTELLING -->
+                    <div class="glass-panel intelligent-viz-panel view-group" data-view-group="all curves" style="padding: 24px;">
+                        <h4 class="brand-subtitle" style="margin-bottom: 4px; color: #f472b6;">CURVA DE STORYTELLING</h4>
+                        <p style="font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 20px;" id="storytellingCurveSubtitle">Detecta aburrimiento, tensión, recompensa y payoff</p>
+                        <div class="storytelling-curve-container" id="storytellingCurveChart">
+                            <!-- Generado dinámicamente con SVG -->
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 12: RADAR PERCEPTUAL (EJECUTIVO) -->
+                    <div class="glass-panel intelligent-viz-panel view-group" data-view-group="all curves" style="padding: 20px;">
+                        <h4 class="brand-subtitle" style="margin-bottom: 4px; color: var(--accent-secondary);">🕸️ RADAR PERCEPTUAL</h4>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 16px;">Lectura ejecutiva rápida — 7 dimensiones del creativo</p>
+                        <div class="perceptual-radar-container" id="perceptualRadarChart">
+                            <!-- Generado dinámicamente con SVG -->
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 13: STRATEGIC CREATIVE SCORE -->
+                    <div class="glass-panel intelligent-viz-panel view-group" data-view-group="all diagnosis" style="padding: 20px;">
+                        <h4 class="brand-subtitle" style="margin-bottom: 4px; color: #60a5fa;">🎨 STRATEGIC CREATIVE SCORE</h4>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 16px;">Puntuación unificada 0–100 con diagnóstico por objetivo</p>
+                        <div class="creative-score-container" id="creativeScoreChart">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 14: PRIORIDAD DE ACCIÓN -->
+                    <div class="glass-panel intelligent-viz-panel view-group" data-view-group="all diagnosis" style="padding: 20px;">
+                        <h4 class="brand-subtitle" style="margin-bottom: 4px; color: #fb923c;">🎯 PRIORIDAD DE ACCIÓN</h4>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 16px;">Problemas ordenados por impacto con peso objetivo</p>
+                        <div class="priorities-container" id="prioritiesChart">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 15: FUNNEL AIDA -->
+                    <div class="glass-panel intelligent-viz-panel view-group" data-view-group="all funnel" style="padding: 20px;">
+                        <h4 class="brand-subtitle" style="margin-bottom: 4px; color: #34d399;">🔻 FUNNEL AIDA</h4>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 16px;">Awareness → Interest → Desire → Action — Etapa de colapso</p>
+                        <div class="funnel-aida-container" id="funnelAidaChart">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 16: MATRIZ PSICOLÓGICA -->
+                    <div class="glass-panel intelligent-viz-panel view-group" data-view-group="all matrix" style="padding: 20px;">
+                        <h4 class="brand-subtitle" style="margin-bottom: 4px; color: #a78bfa;">🧠 MATRIZ PSICOLÓGICA</h4>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 16px;">Curiosidad · Confianza · Deseo · Viralidad Emocional</p>
+                        <div class="psych-matrix-container" id="psychMatrixChart">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 17: PREDICCIÓN DE ESCALABILIDAD -->
+                    <div class="glass-panel intelligent-viz-panel view-group" data-view-group="all diagnosis" style="padding: 20px;">
+                        <h4 class="brand-subtitle" style="margin-bottom: 4px; color: #34d399;">📈 PREDICCIÓN DE ESCALABILIDAD</h4>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 16px;">Probabilidad de escalado rentable basada en 5 señales</p>
+                        <div class="scalability-container" id="scalabilityChart">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 18: FALSO ROAS + GANADOR OCULTO -->
+                    <div class="glass-panel intelligent-viz-panel view-group" data-view-group="all diagnosis" style="padding: 20px; display: none;" id="fauxRoasPanel">
+                        <h4 class="brand-subtitle" style="margin-bottom: 4px; color: var(--color-critical);">⚠️ ALERTAS DE DIAGNÓSTICO</h4>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 16px;">Detecciones especiales: Falso ROAS / Ganador Oculto</p>
+                        <div class="faux-roas-container" id="fauxRoasChart">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Consola de Diagnósticos Cualitativos + Inteligencia Perceptual -->
+                <div class="analysis-results-card" id="analysisResultsCard" style="display: none;">
+                    
+                    <!-- Panel de Cuello de Botella (Prioridad) -->
+                    <div class="glass-panel" id="bottleneckPanel">
+                        <h4 class="results-section-title" style="border-left-color: var(--color-critical);">
+                            🎯 CUELLO DE BOTELLA DETECTADO
+                        </h4>
+                        <div id="bottleneckContainer">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- Panel de Lecturas Perceptuales (Capa 1) -->
+                    <div class="glass-panel" id="readingsPanel">
+                        <h4 class="results-section-title" style="border-left-color: var(--accent-secondary);">
+                            📖 LECTURAS PERCEPTUALES
+                        </h4>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 12px;">
+                            Lo que las métricas dicen sobre el comportamiento humano
+                        </p>
+                        <div class="readings-container" id="readingsContainer">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- Panel de Patrones Detectados (Capa 2) -->
+                    <div class="glass-panel" id="patternsPanel" style="display: none;">
+                        <h4 class="results-section-title" style="border-left-color: var(--accent-primary);">
+                            🔗 PATRONES DETECTADOS
+                        </h4>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 12px;">
+                            Correlaciones entre métricas que revelan comportamiento
+                        </p>
+                        <div class="patterns-container" id="patternsContainer">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- Panel de Contradicciones (Tensiones) -->
+                    <div class="glass-panel" id="contradictionsCard" style="display: none;">
+                        <h4 class="results-section-title" style="border-left-color: var(--color-critical); color: #fca5a5;">
+                            ⚡ Contradicciones y Tensiones de Audiencia
+                        </h4>
+                        <div id="contradictionsList">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- Panel de Inteligencia Perceptual (Capa 5) -->
+                    <div class="glass-panel" id="perceptualPanel" style="display: none;">
+                        <h4 class="results-section-title" style="border-left-color: var(--color-excellent);">
+                            🧠 INTELIGENCIA PERCEPTUAL
+                        </h4>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 12px;">
+                            POR QUÉ las métricas son como son — Interpretación profunda
+                        </p>
+                        <div class="perceptual-insights-container" id="perceptualContainer">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- Panel de Análisis Perceptual de Retención -->
+                    <div class="glass-panel" id="attentionPanel" style="display: none;">
+                        <h4 class="results-section-title" style="border-left-color: var(--color-good);">
+                            🧠 ANÁLISIS PERCEPTUAL DE RETENCIÓN
+                        </h4>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 12px;">
+                            Lectura perceptual del comportamiento de retención de audiencia
+                        </p>
+                        <div id="attentionAnalysisContainer">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- Panel del Motor de Hipótesis -->
+                    <div class="glass-panel">
+                        <h4 class="results-section-title">
+                            🧠 Motor de Hipótesis Probabilísticas
+                        </h4>
+                        <p style="font-size: 11.5px; color: var(--text-secondary); margin-bottom: 15px; line-height: 1.4;">
+                            *Toda conclusión es una probabilidad estimativa calculada correlacionando múltiples métricas simultáneas de comportamiento.*
+                        </p>
+                        <div id="hypothesesList" style="display: flex; flex-direction: column; gap: 12px;">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- Panel de Recomendaciones de Acción -->
+                    <div class="glass-panel">
+                        <h4 class="results-section-title" style="border-left-color: var(--color-excellent);">
+                            🛠️ Plan de Recomendaciones de Acción (Contenido & Copy)
+                        </h4>
+                        <div class="recommendation-list" id="recommendationsList">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Overlay de Análisis en Progreso -->
+    <div class="analysis-overlay" id="analysisOverlay">
+        <div class="analysis-overlay-content">
+            <div class="analysis-spinner"></div>
+            <div class="analysis-overlay-text" id="analysisOverlayText">Ejecutando Motor de Análisis...</div>
+            <div class="analysis-overlay-sub" id="analysisOverlaySub">Procesando métricas de comportamiento</div>
+            <div class="analysis-progress-bar">
+                <div class="analysis-progress-fill" id="analysisProgressFill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Exportar PowerPoint -->
+    <div class="analysis-overlay" id="exportModal">
+        <div class="analysis-overlay-content" style="max-width: 520px; width: 90%;">
+            <h3 style="font-family: var(--font-title); font-size: 22px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">
+                📊 Exportar a PowerPoint
+            </h3>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;">
+                Genera una presentación profesional con gráficos nativos editables
+            </p>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;">
+                <button class="export-option-btn" id="btnExportFullPPTX">
+                    <div style="font-size: 32px; margin-bottom: 8px;">📑</div>
+                    <div style="font-family: var(--font-title); font-size: 14px; font-weight: 600; color: var(--text-primary);">Presentación Completa</div>
+                    <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">8 slides con todos los gráficos</div>
+                </button>
+                <button class="export-option-btn" id="btnExportChartsPPTX">
+                    <div style="font-size: 32px; margin-bottom: 8px;">📈</div>
+                    <div style="font-family: var(--font-title); font-size: 14px; font-weight: 600; color: var(--text-primary);">Solo Gráficos</div>
+                    <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">6 slides de visualizaciones</div>
+                </button>
+                <button class="export-option-btn" id="btnExportKPIPPTX">
+                    <div style="font-size: 32px; margin-bottom: 8px;">🎯</div>
+                    <div style="font-family: var(--font-title); font-size: 14px; font-weight: 600; color: var(--text-primary);">KPIs + Diagnóstico</div>
+                    <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Resumen ejecutivo compacto</div>
+                </button>
+                <button class="export-option-btn" id="btnExportFunnelPPTX">
+                    <div style="font-size: 32px; margin-bottom: 8px;">🔻</div>
+                    <div style="font-family: var(--font-title); font-size: 14px; font-weight: 600; color: var(--text-primary);">Embudo + Métricas</div>
+                    <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Flujo causal y performance</div>
+                </button>
+            </div>
+            
+            <button class="btn btn-secondary" id="btnCloseExportModal" style="width: 100%;">
+                Cancelar
+            </button>
+        </div>
+    </div>
+
+    <!-- App Bundle (funciona en file:// y http://) -->
+    <script src="bundle.js?v=20260523"></script>
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var img = document.getElementById("logoImg");
+        if (!img) return;
+        var filter = document.getElementById("waveFilter");
+        var displacement = document.getElementById("waveDisplacement");
+
+        img.addEventListener("mouseenter", function() {
+            img.style.filter = "url(#waveFilter)";
+            if (typeof gsap !== "undefined") {
+                gsap.to(displacement, { attr: { scale: 18 }, duration: 0.3, ease: "power2.out" });
+                gsap.to("#waveTurbulence", { attr: { baseFrequency: "0.03 0.05" }, duration: 0.3 });
+            } else {
+                displacement.setAttribute("scale", "18");
+            }
+        });
+
+        img.addEventListener("mouseleave", function() {
+            if (typeof gsap !== "undefined") {
+                gsap.to(displacement, { attr: { scale: 0 }, duration: 0.5, ease: "power2.inOut" });
+                gsap.to("#waveTurbulence", { attr: { baseFrequency: "0.02 0.03" }, duration: 0.5 });
+            } else {
+                displacement.setAttribute("scale", "0");
+            }
+        });
+    });
+
+    </script>
+</body>
+</html>

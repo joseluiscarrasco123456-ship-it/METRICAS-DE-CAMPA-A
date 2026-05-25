@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tests Unitarios — Innova Motor Engine</title>
+    <style>
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f172a; color: #e2e8f0; padding: 24px; max-width: 900px; margin: 0 auto; }
+        h1 { color: #6366f1; font-size: 24px; margin-bottom: 8px; }
+        .subtitle { color: #94a3b8; margin-bottom: 24px; }
+        .test-suite { background: #1e293b; border-radius: 8px; padding: 16px; margin-bottom: 16px; border: 1px solid #334155; }
+        .test-suite h2 { font-size: 16px; color: #a5b4fc; margin-bottom: 12px; }
+        .test-case { padding: 8px 12px; margin: 4px 0; border-radius: 4px; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+        .test-case.pass { background: rgba(16, 185, 129, 0.1); border-left: 3px solid #10b981; }
+        .test-case.fail { background: rgba(239, 68, 68, 0.1); border-left: 3px solid #ef4444; }
+        .test-case .icon { font-weight: bold; }
+        .test-case.pass .icon { color: #10b981; }
+        .test-case.fail .icon { color: #ef4444; }
+        .summary { background: #1e293b; border-radius: 8px; padding: 16px; margin-bottom: 24px; border: 1px solid #334155; display: flex; gap: 24px; }
+        .summary-item { text-align: center; }
+        .summary-number { font-size: 32px; font-weight: bold; }
+        .summary-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; }
+        .pass .summary-number { color: #10b981; }
+        .fail .summary-number { color: #ef4444; }
+        .total .summary-number { color: #6366f1; }
+    </style>
+</head>
+<body>
+    <h1>Innova Motor Engine — Tests Unitarios</h1>
+    <p class="subtitle">Validación automatizada del motor de análisis probabilístico (bundle.js)</p>
+    <div id="summary" class="summary"></div>
+    <div id="results"></div>
+
+    <script src="bundle.js"></script>
+    <script>
+        const B = Innova.BENCHMARKS;
+        const getMetricStatus = Innova.getMetricStatus;
+        const analyzeCampaignMetrics = Innova.analyzeCampaignMetrics;
+
+        let totalTests = 0;
+        let passedTests = 0;
+        let failedTests = 0;
+
+        function assert(condition, message) {
+            totalTests++;
+            if (condition) {
+                passedTests++;
+                return { pass: true, message };
+            } else {
+                failedTests++;
+                return { pass: false, message };
+            }
+        }
+
+        function renderResults(suiteName, tests) {
+            const container = document.getElementById('results');
+            const suite = document.createElement('div');
+            suite.className = 'test-suite';
+            suite.innerHTML = `<h2>${suiteName}</h2>`;
+            tests.forEach(t => {
+                const div = document.createElement('div');
+                div.className = `test-case ${t.pass ? 'pass' : 'fail'}`;
+                div.innerHTML = `<span class="icon">${t.pass ? '✓' : '✗'}</span><span>${t.message}</span>`;
+                suite.appendChild(div);
+            });
+            container.appendChild(suite);
+        }
+
+        function renderSummary() {
+            const summary = document.getElementById('summary');
+            summary.innerHTML = `
+                <div class="summary-item total"><div class="summary-number">${totalTests}</div><div class="summary-label">Total</div></div>
+                <div class="summary-item pass"><div class="summary-number">${passedTests}</div><div class="summary-label">Pasaron</div></div>
+                <div class="summary-item fail"><div class="summary-number">${failedTests}</div><div class="summary-label">Fallaron</div></div>
+            `;
+        }
+
+        // =====================================================================
+        // SUITE 1: getMetricStatus — Estados de Métricas
+        // =====================================================================
+        const s1 = [];
+        s1.push(assert(getMetricStatus('hookRate', 0.75).status === 'excellent', 'Hook Rate 75% → Excelente'));
+        s1.push(assert(getMetricStatus('hookRate', 0.70).status === 'excellent', 'Hook Rate 70% (límite) → Excelente'));
+        s1.push(assert(getMetricStatus('hookRate', 0.60).status === 'good', 'Hook Rate 60% → Bueno'));
+        s1.push(assert(getMetricStatus('hookRate', 0.55).status === 'good', 'Hook Rate 55% (límite) → Bueno'));
+        s1.push(assert(getMetricStatus('hookRate', 0.45).status === 'bad', 'Hook Rate 45% → Malo'));
+        s1.push(assert(getMetricStatus('hookRate', 0.40).status === 'bad', 'Hook Rate 40% (límite) → Malo'));
+        s1.push(assert(getMetricStatus('hookRate', 0.30).status === 'critical', 'Hook Rate 30% → Crítico'));
+        s1.push(assert(getMetricStatus('cpm', 4.0).status === 'excellent', 'CPM 4.0 BS → Excelente'));
+        s1.push(assert(getMetricStatus('cpm', 8.0).status === 'good', 'CPM 8.0 BS → Bueno'));
+        s1.push(assert(getMetricStatus('cpm', 18.0).status === 'bad', 'CPM 18.0 BS → Malo'));
+        s1.push(assert(getMetricStatus('cpm', 30.0).status === 'critical', 'CPM 30.0 BS → Crítico'));
+        s1.push(assert(getMetricStatus('roas', 5.0).status === 'excellent', 'ROAS 5.0x → Excelente'));
+        s1.push(assert(getMetricStatus('roas', 3.0).status === 'good', 'ROAS 3.0x → Bueno'));
+        s1.push(assert(getMetricStatus('roas', 1.5).status === 'bad', 'ROAS 1.5x → Malo'));
+        s1.push(assert(getMetricStatus('roas', 0.5).status === 'critical', 'ROAS 0.5x → Crítico'));
+        s1.push(assert(getMetricStatus('hookRate', 0).status === 'unknown', 'Valor 0 → Sin Datos'));
+        s1.push(assert(getMetricStatus('hookRate', null).status === 'unknown', 'Valor null → Sin Datos'));
+        s1.push(assert(getMetricStatus('hookRate', undefined).status === 'unknown', 'Valor undefined → Sin Datos'));
+        renderResults('1. getMetricStatus (' + s1.length + ' tests)', s1);
+
+        // =====================================================================
+        // SUITE 2: Campaña de Pérdidas (Black Friday)
+        // =====================================================================
+        const s2 = [];
+        const lossMetrics = {
+            hookRate: 68, thumbstopRate: 32, views3sRate: 58, holdRate: 50,
+            watchTime: 42, completionRate: 18, rewatchRate: 12,
+            ctr: 3.5, saves: 1.2, shares: 0.8, engagementRate: 5.6,
+            cpm: 15.0, cpc: 0.43, cpa: 22.0, roas: 1.8, conversionRate: 1.95
+        };
+        const lossAnalysis = analyzeCampaignMetrics(lossMetrics, 'sales');
+
+        s2.push(assert(lossAnalysis.metricStates.hookRate.status === 'good', 'Hook Rate 68% → Bueno'));
+        s2.push(assert(lossAnalysis.metricStates.thumbstopRate.status === 'good', 'Thumbstop 32% → Bueno'));
+        s2.push(assert(lossAnalysis.metricStates.watchTime.status === 'bad', 'Watch Time 42% → Malo'));
+        s2.push(assert(lossAnalysis.metricStates.completionRate.status === 'bad', 'Completion 18% → Malo'));
+        s2.push(assert(lossAnalysis.metricStates.ctr.status === 'good', 'CTR 3.5% → Bueno'));
+        s2.push(assert(lossAnalysis.metricStates.roas.status === 'bad', 'ROAS 1.8x → Malo'));
+        s2.push(assert(lossAnalysis.metricStates.cpa.status === 'bad', 'CPA 22.0 BS → Malo'));
+        s2.push(assert(lossAnalysis.metricStates.cpm.status === 'bad', 'CPM 15.0 BS → Malo'));
+        s2.push(assert(lossAnalysis.hypotheses.length > 0, 'Se generaron ' + lossAnalysis.hypotheses.length + ' hipótesis'));
+
+        if (lossAnalysis.hypotheses.length > 0) {
+            const h = lossAnalysis.hypotheses[0];
+            s2.push(assert(typeof h.perception === 'string' && h.perception.length > 0, 'Hipótesis tiene campo perception'));
+            s2.push(assert(typeof h.why === 'string' && h.why.length > 0, 'Hipótesis tiene campo why'));
+            s2.push(assert(typeof h.businessImpact === 'string' && h.businessImpact.length > 0, 'Hipótesis tiene campo businessImpact'));
+            s2.push(assert(typeof h.whatToChange === 'string' && h.whatToChange.length > 0, 'Hipótesis tiene campo whatToChange'));
+            s2.push(assert(typeof h.whatToExperiment === 'string' && h.whatToExperiment.length > 0, 'Hipótesis tiene campo whatToExperiment'));
+        }
+
+        lossAnalysis.hypotheses.forEach((h, idx) => {
+            const hasProbabilistic = /sugiere|podr|indica|podr.a ser|correlaciona|consistente con|posible|merece/i.test(h.text);
+            s2.push(assert(hasProbabilistic, 'Hipótesis #' + (idx + 1) + ' usa lenguaje probabilístico'));
+        });
+
+        s2.push(assert(lossAnalysis.recommendations.length > 0, 'Se generaron ' + lossAnalysis.recommendations.length + ' recomendaciones'));
+        s2.push(assert(lossAnalysis.intelligentViz !== undefined, 'intelligentViz existe'));
+        s2.push(assert(lossAnalysis.intelligentViz.bottleneck !== undefined, 'bottleneck existe'));
+        s2.push(assert(lossAnalysis.intelligentViz.retentionCurve !== undefined, 'retentionCurve existe'));
+        s2.push(assert(Array.isArray(lossAnalysis.intelligentViz.readings), 'readings es un array'));
+        s2.push(assert(Array.isArray(lossAnalysis.intelligentViz.patterns), 'patterns es un array'));
+        s2.push(assert(Array.isArray(lossAnalysis.intelligentViz.alerts), 'alerts es un array'));
+        renderResults('2. Campaña Pérdidas (' + s2.length + ' tests)', s2);
+
+        // =====================================================================
+        // SUITE 3: Campaña Ganadora
+        // =====================================================================
+        const s3 = [];
+        const winMetrics = {
+            hookRate: 72, thumbstopRate: 36, views3sRate: 66, holdRate: 61,
+            watchTime: 71, completionRate: 46, rewatchRate: 18,
+            ctr: 4.2, saves: 4.5, shares: 2.8, engagementRate: 12.8,
+            cpm: 9.0, cpc: 0.21, cpa: 8.5, roas: 4.5, conversionRate: 8.2
+        };
+        const winAnalysis = analyzeCampaignMetrics(winMetrics, 'sales');
+        s3.push(assert(winAnalysis.metricStates.hookRate.status === 'excellent', 'Hook Rate 72% → Excelente'));
+        s3.push(assert(winAnalysis.metricStates.ctr.status === 'excellent', 'CTR 4.2% → Excelente'));
+        s3.push(assert(winAnalysis.metricStates.roas.status === 'excellent', 'ROAS 4.5x → Excelente'));
+        s3.push(assert(winAnalysis.metricStates.cpa.status === 'excellent', 'CPA 8.5 BS → Excelente'));
+        s3.push(assert(winAnalysis.metricStates.cpc.status === 'excellent', 'CPC 0.21 BS → Excelente'));
+        s3.push(assert(winAnalysis.metricStates.engagementRate.status === 'excellent', 'Engagement 12.8% → Excelente'));
+        renderResults('3. Campaña Ganadora (' + s3.length + ' tests)', s3);
+
+        // =====================================================================
+        // SUITE 4: Campaña Viral (Branding)
+        // =====================================================================
+        const s4 = [];
+        const viralMetrics = {
+            hookRate: 78, thumbstopRate: 38, views3sRate: 70, holdRate: 58,
+            watchTime: 72, completionRate: 48, rewatchRate: 22,
+            ctr: 1.2, saves: 5.5, shares: 4.2, engagementRate: 14.5,
+            cpm: 8.5, cpc: 0.70, cpa: 35.0, roas: 0.5, conversionRate: 2.0
+        };
+        const viralAnalysis = analyzeCampaignMetrics(viralMetrics, 'branding');
+        s4.push(assert(viralAnalysis.metricStates.shares.status === 'excellent', 'Shares 4.2% → Excelente'));
+        s4.push(assert(viralAnalysis.metricStates.saves.status === 'excellent', 'Saves 5.5% → Excelente'));
+        s4.push(assert(viralAnalysis.metricStates.engagementRate.status === 'excellent', 'Engagement 14.5% → Excelente'));
+        s4.push(assert(viralAnalysis.metricStates.roas.status === 'critical', 'ROAS 0.5x → Crítico'));
+        s4.push(assert(viralAnalysis.contradictions.length > 0, 'Se detectaron contradicciones en campaña viral'));
+        renderResults('4. Campaña Viral (' + s4.length + ' tests)', s4);
+
+        // =====================================================================
+        // SUITE 5: Nuevos Módulos — CreativeScore, Confidence, Priorities
+        // =====================================================================
+        const s5 = [];
+        const modMetrics = {
+            hookRate: 55, thumbstopRate: 25, views3sRate: 45, holdRate: 40,
+            watchTime: 45, completionRate: 22, rewatchRate: 10,
+            ctr: 2.5, saves: 2.0, shares: 1.2, engagementRate: 6.0,
+            cpm: 12.0, cpc: 0.35, cpa: 16.0, roas: 2.8, conversionRate: 4.5
+        };
+        const modAnalysis = analyzeCampaignMetrics(modMetrics, 'sales');
+
+        s5.push(assert(modAnalysis.creativeScore !== undefined, 'creativeScore existe'));
+        s5.push(assert(typeof modAnalysis.creativeScore.score === 'number', 'creativeScore.score es numérico'));
+        s5.push(assert(modAnalysis.creativeScore.score >= 0 && modAnalysis.creativeScore.score <= 100, 'creativeScore.score entre 0-100: ' + modAnalysis.creativeScore.score));
+
+        s5.push(assert(modAnalysis.confidence !== undefined, 'confidence existe'));
+        s5.push(assert(typeof modAnalysis.confidence.score === 'number', 'confidence.score es numérico'));
+        s5.push(assert(modAnalysis.confidence.score >= 0 && modAnalysis.confidence.score <= 100, 'confidence.score entre 0-100: ' + modAnalysis.confidence.score));
+
+        s5.push(assert(Array.isArray(modAnalysis.priorities), 'priorities es un array'));
+        s5.push(assert(modAnalysis.priorities.length >= 2, 'priorities tiene al menos 2 items: ' + modAnalysis.priorities.length));
+        if (modAnalysis.priorities.length > 0) {
+            s5.push(assert(typeof modAnalysis.priorities[0].metric === 'string', 'priority[0].metric es string'));
+            s5.push(assert(typeof modAnalysis.priorities[0].action === 'string', 'priority[0].action es string'));
+        }
+
+        s5.push(assert(modAnalysis.funnelStage !== undefined, 'funnelStage existe'));
+        s5.push(assert(typeof modAnalysis.funnelStage.stage === 'string', 'funnelStage.stage es string'));
+        s5.push(assert(typeof modAnalysis.funnelStage.label === 'string', 'funnelStage.label es string'));
+        renderResults('5. Módulos Nuevos (' + s5.length + ' tests)', s5);
+
+        // =====================================================================
+        // SUITE 6: PsychMatrix, FakeRoas, HiddenWinner, Scalability
+        // =====================================================================
+        const s6 = [];
+
+        s6.push(assert(modAnalysis.psychMatrix !== undefined, 'psychMatrix existe'));
+        s6.push(assert(typeof modAnalysis.psychMatrix.dominant === 'string', 'psychMatrix.dominant es string'));
+        s6.push(assert(Array.isArray(modAnalysis.psychMatrix.breakdown), 'psychMatrix.breakdown es array'));
+
+        s6.push(assert(modAnalysis.fakeRoas !== undefined, 'fakeRoas existe'));
+        s6.push(assert('detected' in modAnalysis.fakeRoas, 'fakeRoas.detected existe (bool)'));
+
+        s6.push(assert(modAnalysis.hiddenWinner !== undefined, 'hiddenWinner existe'));
+        s6.push(assert('detected' in modAnalysis.hiddenWinner, 'hiddenWinner.detected existe (bool)'));
+
+        s6.push(assert(modAnalysis.scalability !== undefined, 'scalability existe'));
+        s6.push(assert(typeof modAnalysis.scalability.label === 'string', 'scalability.label es string'));
+        s6.push(assert(typeof modAnalysis.scalability.score === 'number', 'scalability.score es numérico'));
+        renderResults('6. Psych+Fake+Winner+Scale (' + s6.length + ' tests)', s6);
+
+        // =====================================================================
+        // SUITE 7: Detección de Contradicciones
+        // =====================================================================
+        const s7 = [];
+        const contradictionMetrics1 = {
+            hookRate: 80, thumbstopRate: 40, views3sRate: 70, holdRate: 20,
+            watchTime: 25, completionRate: 10, rewatchRate: 5,
+            ctr: 2.0, saves: 1.0, shares: 0.5, engagementRate: 4.0,
+            cpm: 10.0, cpc: 0.30, cpa: 15.0, roas: 2.0, conversionRate: 5.0
+        };
+        const c1 = analyzeCampaignMetrics(contradictionMetrics1, 'sales');
+        const hasHookRetentionContradiction = c1.contradictions.some(function(c) {
+            return c.title.indexOf('Gancho') !== -1 && c.title.indexOf('Retención') !== -1;
+        });
+        s7.push(assert(hasHookRetentionContradiction, 'Detecta contradicción: Hook alto + Retención baja'));
+
+        const contradictionMetrics2 = {
+            hookRate: 60, thumbstopRate: 30, views3sRate: 55, holdRate: 50,
+            watchTime: 55, completionRate: 35, rewatchRate: 10,
+            ctr: 5.0, saves: 1.0, shares: 0.5, engagementRate: 6.0,
+            cpm: 10.0, cpc: 0.20, cpa: 20.0, roas: 1.5, conversionRate: 1.0
+        };
+        const c2 = analyzeCampaignMetrics(contradictionMetrics2, 'sales');
+        const hasCTRConversionContradiction = c2.contradictions.some(function(c) {
+            return c.title.indexOf('Clics') !== -1 && c.title.indexOf('Conversión') !== -1;
+        });
+        s7.push(assert(hasCTRConversionContradiction, 'Detecta contradicción: CTR alto + Conversión baja'));
+        renderResults('7. Contradicciones (' + s7.length + ' tests)', s7);
+
+        // =====================================================================
+        // SUITE 8: Curva de Retención
+        // =====================================================================
+        const s8 = [];
+        const curveAnalysis = analyzeCampaignMetrics({
+            hookRate: 70, thumbstopRate: 35, views3sRate: 65, holdRate: 55,
+            watchTime: 60, completionRate: 40, rewatchRate: 15,
+            ctr: 3.0, saves: 2.0, shares: 1.5, engagementRate: 8.0,
+            cpm: 10.0, cpc: 0.30, cpa: 12.0, roas: 3.0, conversionRate: 5.0
+        }, 'sales');
+        const curve = curveAnalysis.intelligentViz.retentionCurve;
+
+        s8.push(assert(Array.isArray(curve.points), 'Curva tiene puntos'));
+        s8.push(assert(curve.points.length >= 7, 'Curva tiene ' + curve.points.length + ' puntos (mín 7)'));
+        s8.push(assert(curve.points[0].value === 100, 'Primer punto = 100% (Impresión)'));
+        s8.push(assert(curve.points[curve.points.length - 1].value === 40, 'Último punto = Completion Rate (40%)'));
+        s8.push(assert(curve.curveType !== undefined, 'curveType existe'));
+        s8.push(assert(curve.curveType.type !== undefined, 'curveType.type existe'));
+        s8.push(assert(curve.curveType.label !== undefined, 'curveType.label existe'));
+        renderResults('8. Curva Retención (' + s8.length + ' tests)', s8);
+
+        // =====================================================================
+        // SUITE 9: Anti-Sesgo (datos vacíos)
+        // =====================================================================
+        const s9 = [];
+        const emptyAnalysis = analyzeCampaignMetrics({
+            hookRate: 0, thumbstopRate: 0, views3sRate: 0, holdRate: 0,
+            watchTime: 0, completionRate: 0, rewatchRate: 0,
+            ctr: 0, saves: 0, shares: 0, engagementRate: 0,
+            cpm: 0, cpc: 0, cpa: 0, roas: 0, conversionRate: 0
+        }, 'sales');
+        const allUnknown = Object.keys(emptyAnalysis.metricStates).every(function(k) {
+            return emptyAnalysis.metricStates[k].status === 'unknown';
+        });
+        s9.push(assert(allUnknown, 'Todas las métricas vacías → Sin Datos'));
+        renderResults('9. Anti-Sesgo (' + s9.length + ' tests)', s9);
+
+        // =====================================================================
+        // SUITE 10: Objetivos de Campaña
+        // =====================================================================
+        const s10 = [];
+        const baseMetrics = {
+            hookRate: 60, thumbstopRate: 30, views3sRate: 55, holdRate: 45,
+            watchTime: 50, completionRate: 30, rewatchRate: 10,
+            ctr: 3.0, saves: 2.0, shares: 1.0, engagementRate: 7.0,
+            cpm: 10.0, cpc: 0.30, cpa: 12.0, roas: 2.5, conversionRate: 5.0
+        };
+        ['sales', 'branding', 'viral', 'leads', 'retencion', 'awareness'].forEach(function(obj) {
+            const result = analyzeCampaignMetrics(baseMetrics, obj);
+            s10.push(assert(result.weights !== undefined, 'Objetivo "' + obj + '" genera weights'));
+            s10.push(assert(result.objective !== undefined, 'Objetivo "' + obj + '" tiene etiqueta'));
+        });
+        renderResults('10. Objetivos (' + s10.length + ' tests)', s10);
+
+        // =====================================================================
+        // SUITE 11: Recomendaciones ESTRATEGIA (fakeRoas + scalability)
+        // =====================================================================
+        const s11 = [];
+        const fakeRoasMetrics = {
+            hookRate: 35, thumbstopRate: 15, views3sRate: 25, holdRate: 20,
+            watchTime: 22, completionRate: 8, rewatchRate: 4,
+            ctr: 0.6, saves: 0.2, shares: 0.1, engagementRate: 1.2,
+            cpm: 35.0, cpc: 2.0, cpa: 50.0, roas: 3.8, conversionRate: 1.5
+        };
+        const fakeRoasAnalysis = analyzeCampaignMetrics(fakeRoasMetrics, 'sales');
+        const hasFakeRoasRec = fakeRoasAnalysis.recommendations.some(function(r) {
+            return r.headline.indexOf('Verificar calidad del tráfico') !== -1;
+        });
+        s11.push(assert(hasFakeRoasRec, 'Recomendación fakeRoas presente cuando ROAS inflado'));
+        s11.push(assert(fakeRoasAnalysis.fakeRoas.detected === true, 'fakeRoas.detected = true con ROAS alto + malas creativas'));
+
+        const lowScalabilityMetrics = {
+            hookRate: 30, thumbstopRate: 10, views3sRate: 18, holdRate: 12,
+            watchTime: 15, completionRate: 5, rewatchRate: 2,
+            ctr: 0.3, saves: 0.1, shares: 0.05, engagementRate: 0.5,
+            cpm: 40.0, cpc: 3.0, cpa: 60.0, roas: 0.8, conversionRate: 0.3
+        };
+        const lowScalAnalysis = analyzeCampaignMetrics(lowScalabilityMetrics, 'sales');
+        const hasScalabilityRec = lowScalAnalysis.recommendations.some(function(r) {
+            return r.headline.indexOf('No escalar') !== -1;
+        });
+        const hasFakeRoasRec2 = lowScalAnalysis.recommendations.some(function(r) {
+            return r.headline.indexOf('Verificar calidad del tráfico') !== -1;
+        });
+        s11.push(assert(lowScalAnalysis.scalability.label === 'Baja', 'scalability.label = Baja con métricas pobres'));
+        s11.push(assert(!hasFakeRoasRec2, 'Sin recomendación fakeRoas cuando ROAS no inflado'));
+        renderResults('11. FakeRoas+Scalability (' + s11.length + ' tests)', s11);
+
+        // =====================================================================
+        // SUITE 12: Reporte de Texto (rawAnalysisText)
+        // =====================================================================
+        const s12 = [];
+        const reportMetrics = {
+            hookRate: 60, thumbstopRate: 30, views3sRate: 50, holdRate: 45,
+            watchTime: 50, completionRate: 30, rewatchRate: 12,
+            ctr: 2.5, saves: 2.0, shares: 1.5, engagementRate: 6.0,
+            cpm: 12.0, cpc: 0.40, cpa: 18.0, roas: 2.2, conversionRate: 4.0
+        };
+        const reportAnalysis = analyzeCampaignMetrics(reportMetrics, 'sales');
+        s12.push(assert(typeof reportAnalysis.rawAnalysisText === 'string', 'rawAnalysisText es string'));
+        s12.push(assert(reportAnalysis.rawAnalysisText.length > 200, 'rawAnalysisText tiene contenido (' + reportAnalysis.rawAnalysisText.length + ' chars)'));
+        s12.push(assert(reportAnalysis.rawAnalysisText.indexOf('CREATIVE SCORE') !== -1, 'Incluye Strategic Creative Score'));
+        s12.push(assert(reportAnalysis.rawAnalysisText.indexOf('MATRIZ DE') !== -1 || reportAnalysis.rawAnalysisText.indexOf('Hipótesis') !== -1, 'Incluye sección de hipótesis'));
+        renderResults('12. Reporte Texto (' + s12.length + ' tests)', s12);
+
+        // =====================================================================
+        // SUMMARY
+        // =====================================================================
+        renderSummary();
+
+        if (failedTests === 0) {
+            document.body.insertAdjacentHTML('beforeend',
+                '<div style="text-align:center;margin-top:24px;padding:16px;background:rgba(16,185,129,0.1);border-radius:8px;border:1px solid #10b981;color:#10b981;font-weight:bold;">✓ TODOS LOS TESTS PASARON</div>');
+        } else {
+            document.body.insertAdjacentHTML('beforeend',
+                '<div style="text-align:center;margin-top:24px;padding:16px;background:rgba(239,68,68,0.1);border-radius:8px;border:1px solid #ef4444;color:#ef4444;font-weight:bold;">✗ ' + failedTests + ' TESTS FALLARON</div>');
+        }
+    </script>
+</body>
+</html>
